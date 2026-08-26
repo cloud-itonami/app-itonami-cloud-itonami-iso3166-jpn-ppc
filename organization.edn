@@ -1,5 +1,18 @@
 ;; Real-world organization location / contact.
 ;; :head-role is institutional title only — no personal names.
+;;
+;; The location fields were corrected on 2026-08-26 against the Commission's
+;; own access page, cited in facts.edn as `ppc.access` and `ppc.relocation`
+;; and re-fetched by `nbb scripts/verify-facts.cljs`.
+;;
+;; What was wrong, and why it is worth a note rather than a silent edit:
+;; this record said the HQ was in Chiyoda, marked :sourcing "authoritative"
+;; with :last-verified "2026-06-03" and a Wikidata page as :provenance. The
+;; Commission moved to 港区虎ノ門 on 令和７年11月25日 (2025-11-25) — six months
+;; BEFORE that verification date. The record was re-verified after the move
+;; and still recorded the old city, because what was verified was a mirror
+;; rather than the agency. Provenance for an organization record now points at
+;; the organization.
 {:ooyake-id "gov.jpn.dataprotection"
   :official-url "https://www.ppc.go.jp/"
   :name-en "Personal Information Protection Commission"
@@ -7,7 +20,19 @@
   :wikidata "Q17221586"
   :head-role "個人情報保護委員会委員長"
   :head-role-note "institutional office title only; personal names of current office-holders are intentionally NOT stored"
-  :contact-page "https://www.wikidata.org/wiki/Q17221586"
-  :sourced-from "com-etzhayyim-ooyake gov-units (verbatim where present)"
-  :hq {:line-en "Chiyoda" :country "jpn" :kind "headquarters" :provenance "https://www.wikidata.org/wiki/Q17221586" :last-verified "2026-06-03" :sourcing "authoritative"}
+  :contact-page "https://www.ppc.go.jp/aboutus/commission/access/"
+  :sourced-from "個人情報保護委員会 access page (facts.edn ppc.access / ppc.relocation)"
+  :hq {:line-local "東京都港区虎ノ門二丁目２－３ 虎ノ門アルセアタワー12階"
+       :line-en "Minato"
+       :postal-code "105-0001"
+       :country "jpn"
+       :kind "headquarters"
+       :phone "03-6457-9680"
+       :provenance "https://www.ppc.go.jp/aboutus/commission/access/"
+       :relocated-on "2025-11-25"
+       :relocation-notice "https://www.ppc.go.jp/aboutus/commission/access/ppc_relocation/"
+       :superseded-line-en "Chiyoda"
+       :superseded-provenance "https://www.wikidata.org/wiki/Q17221586"
+       :last-verified "2026-08-26"
+       :sourcing "authoritative"}
 }
