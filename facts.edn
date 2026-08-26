@@ -1,0 +1,761 @@
+;; Regulatory source register for JPN-PPC: the Act on the Protection of
+;; Personal Information (個人情報保護法, APPI), the My Number Act
+;; (番号法), and the Commission pages an operator actually files against.
+;;
+;; README.md says: "Every regulatory claim must cite the official PPC source."
+;; Until this file existed there was no such list, so no claim in this
+;; repository could be traced to anything. This is that list.
+;;
+;; Shape is tx-data (a vector of entity maps), like every other EDN corpus in
+;; this workspace, so it loads with
+;;   (d/transact conn (edn/read-string (slurp "facts.edn")))
+;; :source/id is the join key. A law or page not in this table has NO
+;; spec-basis for this repository -- extend the table, never invent an id or a
+;; URL.
+;;
+;; VERIFIED BY `nbb scripts/verify-facts.cljs`, which re-fetches every entry.
+;; Each carries a :source/verify tag naming WHICH check establishes it.
+;;
+;;   :e-gov-law-id   Resolve the law id through the e-Gov law API and require
+;;                   the title, the law number, the repeal status and the
+;;                   revision status to still match. HTTP status is never
+;;                   consulted here and must not be -- see the host note on
+;;                   laws.e-gov.go.jp below.
+;;
+;;   :page-identity  Fetch and require four things together: a 2xx, a final
+;;                   URL that is still the page asked for, the declared
+;;                   charset, and the <title> recorded below.
+;;
+;;   :page-text      All of :page-identity, plus every string in
+;;                   :page/must-contain present in the de-tagged body.
+;;
+;; ── WHY A LIVE LOOKUP IS NOT ENOUGH: A REPEALED ACT ANSWERS LIKE A LIVE ONE
+;;
+;; This is the finding that shaped the register, and it is specific to this
+;; policy area. The 令和三年 digital-society reform (令和三年法律第三十七号)
+;; repealed 行政機関個人情報保護法 and 独立行政法人等個人情報保護法 on
+;; 2022-04-01 and folded both into APPI. Ask the e-Gov API about the repealed
+;; Act and it answers:
+;;
+;;   total_count 1, law_title "行政機関の保有する個人情報の保護に関する法律",
+;;   law_num "平成十五年法律第五十八号"
+;;
+;; -- a hit, with the title and the law number matching exactly what a citer
+;; would have written down. A verifier that resolves the id and compares the
+;; title and the number reports a PASS for a statute that has not existed
+;; since 2022. For a data-protection register that is the single most likely
+;; way to be confidently wrong, because the repealed Acts governed exactly the
+;; public-sector data handling a government contractor asks about.
+;;
+;; The distinguishing field is :repeal_status / :repeal_date. The register
+;; declares it per entry and the run re-measures it.
+;;
+;; NOT :remain_in_force. That field reads like the answer and is not: live
+;; APPI carries remain_in_force false, the same value the repealed Act
+;; carries. Keying on it would mark every live statute here as dead.
+;;
+;; The four repealed instruments are kept below as data, with
+;; :law/in-force false, so that the negative control is a real statute from
+;; this policy area rather than an invented id -- and so that anyone reaching
+;; for 行政機関個人情報保護法 finds it already recorded as repealed.
+;;
+;; ── WHY A 2xx AND A TITLE ARE NOT ENOUGH EITHER, MEASURED ON THIS HOST
+;;
+;; www.ppc.go.jp answers a real 404 at the requested URL for a path that does
+;; not exist, and its 404 carries a distinct <title>. Both signals work here,
+;; which is why :page-identity means something on this host.
+;;
+;; What does NOT work here is :page/must-contain on its own. The 404 body is
+;; a full ~35 KB page with the whole site chrome attached, and measurement
+;; found the following strings present ON THE 404 PAGE:
+;;
+;;   個人情報保護委員会   〒105-0001   東京都港区虎ノ門二丁目２－３
+;;   虎ノ門アルセアタワー12階   03-6457-9680   令和７年11月25日
+;;   漏えい等   オプトアウト   認定個人情報保護団体
+;;
+;; So a register that established the Commission's address by fetching the
+;; access page and looking for "〒105-0001" would get a pass from a page that
+;; does not exist. The needles are in the footer of every page on the host.
+;;
+;; This is not left to care when choosing needles. The verifier fetches each
+;; host's 404 body once and REJECTS any :page/must-contain string that is
+;; present on it, because such a needle cannot discriminate. The needles below
+;; were each chosen after that check rejected the obvious ones.
+;;
+;; ── laws.e-gov.go.jp CANNOT BE CHECKED AS A PAGE AT ALL
+;;
+;; Measured: https://laws.e-gov.go.jp/law/415AC0000000057 (real) and
+;; https://laws.e-gov.go.jp/law/999ZZ9999999999 (invented) both answer
+;; HTTP 200, at the URL requested with no redirect, with byte-identical
+;; 696-byte bodies and the same <title> "e-Gov 法令検索". It is a single-page
+;; app that decides client-side whether the law exists.
+;;
+;; That is a sharper failure than a soft 404: the status, the final URL AND
+;; the title all agree between a real citation and an invented one, so there
+;; is nothing left for a page check to compare. The host is declared
+;; :indistinguishable, the verifier REFUSES any page-check entry on it, and
+;; it re-measures the indistinguishability on every run -- if the host ever
+;; starts telling the two apart, the rule that law citations must go through
+;; the API could be revisited, and the register should be the thing that
+;; notices.
+;;
+;; ── THE HOST ASSUMPTIONS ARE MEASURED AT RUN TIME, NOT DATED IN A COMMENT
+;; The :host-behaviour entities below say what each host does with a path that
+;; does not exist. The verifier re-measures every one of them. A dated note
+;; saying "measured to 404 correctly" degrades into a constant the moment it
+;; is written; a declaration the run re-measures cannot.
+;;
+;; ── THE CHARSET IS DECLARED, AND WHAT THAT DOES AND DOES NOT ESTABLISH
+;; Response.text() decodes as UTF-8 whatever the response says, so the
+;; verifier reads bytes and decodes by the charset the host declares. Every
+;; source in this register measured UTF-8, so the DECODER path is not
+;; currently load-bearing here and the register does not pretend otherwise:
+;; the charset self-test drives a real page with a deliberately wrong declared
+;; charset and asserts the comparison catches it. If a non-UTF-8 source is
+;; ever added -- older 官庁 pages are commonly Windows-31J -- the decoder
+;; becomes load-bearing and the self-test should be re-pointed at it.
+;;
+;; :source/covers says why an entry is in an APPI and My Number register.
+;; Claims stop at the level actually checked -- law identity plus repeal and
+;; revision state, and for the Commission pages the title, the URL, the
+;; charset and the strings read on 2026-08-26. No article text and no PDF is
+;; asserted, because none was read.
+
+[
+ ;; ── What each host does with a path that does not exist ────────────────────
+ ;; Re-measured on every run. A change here invalidates the check that rests
+ ;; on it, which is the point of writing it down as data.
+
+ {:source/id "host.www-ppc-go-jp"
+  :source/kind :host-behaviour
+  :host/name "www.ppc.go.jp"
+  :host/missing-path :not-found
+  :host/chrome-needles-rejected true
+  :source/note "Answers a real 404 at the requested URL, with the distinct
+                title \"お探しのページが見つかりません ｜個人情報保護委員会\".
+                Status and title both discriminate here, which is what makes
+                :page-identity worth anything on this host. The BODY does not:
+                the 404 is a full page with the site chrome attached, carrying
+                the Commission's name, postcode, street address, tower, phone
+                number and relocation date. Every :page/must-contain string in
+                this register is checked against this page and rejected if
+                present."}
+
+ {:source/id "host.laws-e-gov-go-jp"
+  :source/kind :host-behaviour
+  :host/name "laws.e-gov.go.jp"
+  :host/missing-path :indistinguishable
+  :host/known-real-path "/law/415AC0000000057"
+  :source/note "A single-page app. /law/<real-id> and /law/<invented-id> both
+                answer HTTP 200, at the requested URL with no redirect,
+                with 696-byte bodies and the title \"e-Gov 法令検索\"; the
+                page decides client-side whether the law exists. Status, final
+                URL and title all agree between a real citation and an
+                invented one, so no page check on this host can establish
+                anything. Every law below is therefore resolved through the
+                API instead. The verifier refuses page-check entries on this
+                host, and re-measures the indistinguishability by fetching
+                both :host/known-real-path and a path that does not exist."}
+
+ ;; ── Statute: APPI, and the Commission it constitutes ───────────────────────
+ ;; PPC has no 設置法 of its own. It is established by APPI 第六章 itself,
+ ;; which is why no separate establishment Act appears in this register --
+ ;; unlike the ministries in the sibling JPN-* repositories, where an
+ ;; establishment Act is the first entry.
+
+ {:source/id "law.appi"
+  :source/kind :statute
+  :source/title "個人情報の保護に関する法律"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/415AC0000000057"
+  :source/verify :e-gov-law-id
+  :egov/law-id "415AC0000000057"
+  :egov/law-title "個人情報の保護に関する法律"
+  :egov/law-num "平成十五年法律第五十七号"
+  :egov/repeal-status "None"
+  :egov/revision-status "CurrentEnforced"
+  :law/in-force true
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:appi :agency-mandate :breach-notification :cross-border}
+  :source/note "The Act this repository is about, and also the Act that
+                constitutes the Commission -- PPC is created by APPI itself,
+                not by a separate 設置法. Identity, repeal state and revision
+                state only; no article text was read, so the breach-report
+                deadline, the consent rules and the adequacy-country list are
+                NOT asserted here."}
+
+ {:source/id "law.appi-order"
+  :source/kind :statute
+  :source/title "個人情報の保護に関する法律施行令"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/415CO0000000507"
+  :source/verify :e-gov-law-id
+  :egov/law-id "415CO0000000507"
+  :egov/law-title "個人情報の保護に関する法律施行令"
+  :egov/law-num "平成十五年政令第五百七号"
+  :egov/repeal-status "None"
+  :egov/revision-status "CurrentEnforced"
+  :law/in-force true
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:appi}
+  :source/note "Cabinet Order under APPI. Same 平成十五年 as the parent Act,
+                which is a coincidence and not a rule -- see the My Number
+                instruments below, where the subordinate years diverge."}
+
+ {:source/id "law.appi-rules"
+  :source/kind :statute
+  :source/title "個人情報の保護に関する法律施行規則"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/428M60020000003"
+  :source/verify :e-gov-law-id
+  :egov/law-id "428M60020000003"
+  :egov/law-title "個人情報の保護に関する法律施行規則"
+  :egov/law-num "平成二十八年個人情報保護委員会規則第三号"
+  :egov/repeal-status "None"
+  :egov/revision-status "CurrentEnforced"
+  :law/in-force true
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:appi :breach-notification :cross-border :filing-forms}
+  :source/note "The instrument carrying the breach-report and cross-border
+                machinery. Note what it is NOT: not a 省令 issued by a
+                ministry, but a 個人情報保護委員会規則 -- the Commission makes
+                its own rules, and the law_type the API returns is \"Rule\",
+                not \"MinisterialOrdinance\". A register built on the
+                assumption that a 施行規則 is always a ministerial ordinance
+                gets the issuing body of this one wrong."}
+
+ ;; ── Statutes: My Number (番号法), the other half of PPC's supervision ──────
+
+ {:source/id "law.my-number"
+  :source/kind :statute
+  :source/title "行政手続における特定の個人を識別するための番号の利用等に関する法律"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/425AC0000000027"
+  :source/verify :e-gov-law-id
+  :egov/law-id "425AC0000000027"
+  :egov/law-title "行政手続における特定の個人を識別するための番号の利用等に関する法律"
+  :egov/law-num "平成二十五年法律第二十七号"
+  :egov/repeal-status "None"
+  :egov/revision-status "PreviousEnforced"
+  :law/in-force true
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:my-number :agency-mandate}
+  :source/note "番号法/マイナンバー法. 特定個人情報 is supervised by PPC on a
+                stricter footing than ordinary personal data, which is why a
+                government contractor handling citizen data lands here as well
+                as in APPI.
+
+                The revision status is PreviousEnforced, NOT CurrentEnforced
+                like every other live entry in this register -- the API's
+                default answer for this id is a previous enforced revision,
+                because a later amendment is in the pipeline. That is recorded
+                and re-measured rather than smoothed to CurrentEnforced; the
+                point of declaring the field is to notice when it moves."}
+
+ {:source/id "law.my-number-order"
+  :source/kind :statute
+  :source/title "行政手続における特定の個人を識別するための番号の利用等に関する法律施行令"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/426CO0000000155"
+  :source/verify :e-gov-law-id
+  :egov/law-id "426CO0000000155"
+  :egov/law-title "行政手続における特定の個人を識別するための番号の利用等に関する法律施行令"
+  :egov/law-num "平成二十六年政令第百五十五号"
+  :egov/repeal-status "None"
+  :egov/revision-status "CurrentEnforced"
+  :law/in-force true
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:my-number}
+  :source/note "平成二十六年 under a 平成二十五年 Act -- the year in a
+                subordinate instrument's id is its own and cannot be derived
+                from the parent statute."}
+
+ {:source/id "law.my-number-rules"
+  :source/kind :statute
+  :source/title "行政手続における特定の個人を識別するための番号の利用等に関する法律施行規則"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/426M6000000A003"
+  :source/verify :e-gov-law-id
+  :egov/law-id "426M6000000A003"
+  :egov/law-title "行政手続における特定の個人を識別するための番号の利用等に関する法律施行規則"
+  :egov/law-num "平成二十六年内閣府・総務省令第三号"
+  :egov/repeal-status "None"
+  :egov/revision-status "CurrentEnforced"
+  :law/in-force true
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:my-number :filing-forms}
+  :source/note "A JOINT ordinance (内閣府・総務省令), and the id carries a
+                letter where the other ordinance ids carry a digit:
+                426M6000**0**000A003. The A is the joint-issuance marker.
+                Constructing this id from the pattern of the others yields a
+                /law/ URL that answers 200 and resolves to nothing."}
+
+ {:source/id "law.my-number-breach-report-rules"
+  :source/kind :statute
+  :source/title "行政手続における特定の個人を識別するための番号の利用等に関する法律第二十九条の四第一項及び第二項に基づく特定個人情報の漏えい等に関する報告等に関する規則"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/427M60020000005"
+  :source/verify :e-gov-law-id
+  :egov/law-id "427M60020000005"
+  :egov/law-title "行政手続における特定の個人を識別するための番号の利用等に関する法律第二十九条の四第一項及び第二項に基づく特定個人情報の漏えい等に関する報告等に関する規則"
+  :egov/law-num "平成二十七年特定個人情報保護委員会規則第五号"
+  :egov/repeal-status "None"
+  :egov/revision-status "CurrentEnforced"
+  :law/in-force true
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:my-number :breach-notification}
+  :source/note "The 特定個人情報 breach-report rule. Issued by 特定個人情報保護
+                委員会 -- PPC's PREDECESSOR body, which was renamed to
+                個人情報保護委員会 in 2016. The issuing body in a law number is
+                historical and is not restated as the current Commission: the
+                rule is in force, under the name it was made."}
+
+ {:source/id "law.inspection-credential-rules"
+  :source/kind :statute
+  :source/title "個人情報の保護に関する法律及び行政手続における特定の個人を識別するための番号の利用等に関する法律の各規定に基づく立入検査をする職員の携帯する身分を示す証明書の様式を定める規則"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/427M60020000002"
+  :source/verify :e-gov-law-id
+  :egov/law-id "427M60020000002"
+  :egov/law-title "個人情報の保護に関する法律及び行政手続における特定の個人を識別するための番号の利用等に関する法律の各規定に基づく立入検査をする職員の携帯する身分を示す証明書の様式を定める規則"
+  :egov/law-num "平成二十七年特定個人情報保護委員会規則第二号"
+  :egov/repeal-status "None"
+  :egov/revision-status "CurrentEnforced"
+  :law/in-force true
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:appi :my-number :supervision}
+  :source/note "The on-site inspection credential. Relevant to this repository
+                because it is the one instrument that spans both statutes at
+                once, and because an operator asked to admit an inspector has
+                a form to check the inspector against."}
+
+ ;; ── Repealed: the public-sector Acts folded into APPI in 2022 ──────────────
+ ;; These are NOT citable. They are here because the API answers about them
+ ;; exactly as it answers about a live Act -- see the header. Keeping them as
+ ;; data means the negative control is real, and means a citer who reaches for
+ ;; them finds the repeal recorded rather than a gap.
+
+ {:source/id "law.repealed-admin-organs-appi"
+  :source/kind :repealed-statute
+  :source/title "行政機関の保有する個人情報の保護に関する法律"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/415AC0000000058"
+  :source/verify :e-gov-law-id
+  :egov/law-id "415AC0000000058"
+  :egov/law-title "行政機関の保有する個人情報の保護に関する法律"
+  :egov/law-num "平成十五年法律第五十八号"
+  :egov/repeal-status "Repeal"
+  :egov/repeal-date "2022-04-01"
+  :egov/revision-status "Repeal"
+  :law/in-force false
+  :law/superseded-by "law.appi"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:repealed}
+  :source/note "行政機関個人情報保護法. Repealed 2022-04-01 by 令和三年法律第
+                三十七号 and folded into APPI. DO NOT CITE. Public-sector data
+                handling by a government contractor is now governed by APPI
+                第五章; advising from this Act would be advising from a statute
+                that has not existed for years, and the e-Gov API will confirm
+                its title and law number while it does."}
+
+ {:source/id "law.repealed-admin-organs-appi-order"
+  :source/kind :repealed-statute
+  :source/title "行政機関の保有する個人情報の保護に関する法律施行令"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/415CO0000000548"
+  :source/verify :e-gov-law-id
+  :egov/law-id "415CO0000000548"
+  :egov/law-title "行政機関の保有する個人情報の保護に関する法律施行令"
+  :egov/law-num "平成十五年政令第五百四十八号"
+  :egov/repeal-status "Repeal"
+  :egov/repeal-date "2022-04-01"
+  :egov/revision-status "Repeal"
+  :law/in-force false
+  :law/superseded-by "law.appi-order"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:repealed}
+  :source/note "Cabinet Order under the repealed Act. DO NOT CITE."}
+
+ {:source/id "law.repealed-incorporated-admin-appi"
+  :source/kind :repealed-statute
+  :source/title "独立行政法人等の保有する個人情報の保護に関する法律"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/415AC0000000059"
+  :source/verify :e-gov-law-id
+  :egov/law-id "415AC0000000059"
+  :egov/law-title "独立行政法人等の保有する個人情報の保護に関する法律"
+  :egov/law-num "平成十五年法律第五十九号"
+  :egov/repeal-status "Repeal"
+  :egov/repeal-date "2022-04-01"
+  :egov/revision-status "Repeal"
+  :law/in-force false
+  :law/superseded-by "law.appi"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:repealed}
+  :source/note "独個法. Repealed on the same day by the same reform. DO NOT
+                CITE. Promulgated one number after 平成十五年法律第五十八号 on
+                the same date as APPI itself -- the three 平成十五年 Acts 057,
+                058 and 059 are a single package of which only 057 survives,
+                which is exactly the shape that invites citing the wrong one."}
+
+ {:source/id "law.repealed-incorporated-admin-appi-order"
+  :source/kind :repealed-statute
+  :source/title "独立行政法人等の保有する個人情報の保護に関する法律施行令"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/415CO0000000549"
+  :source/verify :e-gov-law-id
+  :egov/law-id "415CO0000000549"
+  :egov/law-title "独立行政法人等の保有する個人情報の保護に関する法律施行令"
+  :egov/law-num "平成十五年政令第五百四十九号"
+  :egov/repeal-status "Repeal"
+  :egov/repeal-date "2022-04-01"
+  :egov/revision-status "Repeal"
+  :law/in-force false
+  :law/superseded-by "law.appi-order"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:repealed}
+  :source/note "Cabinet Order under the repealed Act. DO NOT CITE."}
+
+ ;; ── PPC pages: the Commission and where it actually is ─────────────────────
+
+ {:source/id "ppc.home"
+  :source/kind :agency-page
+  :source/title "個人情報保護委員会 ホームページ"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/"
+  :source/verify :page-identity
+  :page/title "個人情報保護委員会 - PPC ｜個人情報保護委員会"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:agency-mandate}
+  :source/note "The :official-url recorded in organization.edn. Establishes
+                that the URL still reaches the Commission and nothing more --
+                the HQ address is on the access page below, not here."}
+
+ {:source/id "ppc.about"
+  :source/kind :agency-page
+  :source/title "個人情報保護委員会について"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/aboutus/commission/"
+  :source/verify :page-identity
+  :page/title "個人情報保護委員会について ｜個人情報保護委員会"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:agency-mandate}}
+
+ {:source/id "ppc.access"
+  :source/kind :agency-page
+  :source/title "アクセス（所在地）"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/aboutus/commission/access/"
+  :source/verify :page-text
+  :page/title "アクセス ｜個人情報保護委員会"
+  :page/must-contain ["所在地" "周辺地図"]
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:agency-mandate :hq-address}
+  :source/note "The authority for where the Commission is. The address it
+                gives is 〒105-0001 東京都港区虎ノ門二丁目２－３ 虎ノ門アルセア
+                タワー12階 -- MINATO-ku, not Chiyoda.
+
+                The needles are the body headings \"所在地\" and \"周辺地図\",
+                NOT the address, the postcode, the tower or the phone number,
+                because all of those sit in the site footer and were measured
+                PRESENT ON THIS HOST'S 404 PAGE. Checking for the address here
+                would establish nothing about having reached this page. Both
+                needles were measured absent from the 404 page and from the
+                front page.
+
+                The first draft of this entry used \"移転後の所在地\", copied
+                across from the relocation notice. It is not on this page, and
+                the verifier said so on the first run -- which is the whole
+                argument for a register whose entries are re-fetched rather
+                than reviewed."}
+
+ {:source/id "ppc.access-no-slash"
+  :source/kind :agency-page
+  :source/title "アクセス（所在地） — the un-slashed form linked from the site"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/aboutus/commission/access"
+  :source/verify :page-identity
+  :page/title "アクセス ｜個人情報保護委員会"
+  :page/redirects-to "https://www.ppc.go.jp/aboutus/commission/access/"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:hq-address}
+  :source/note "The Commission's own pages link the access page WITHOUT the
+                trailing slash, and the host 301s it to the slashed form. The
+                entry exists to pin that redirect: a citation copied from the
+                site's own markup lands somewhere other than where it points,
+                and a register that did not declare the hop would either fail
+                on it or, worse, be written to follow redirects silently and
+                stop being able to tell a hop from a hijack."}
+
+ {:source/id "ppc.relocation"
+  :source/kind :agency-page
+  :source/title "庁舎移転について"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/aboutus/commission/access/ppc_relocation/"
+  :source/verify :page-text
+  :page/title "庁舎移転について ｜個人情報保護委員会"
+  :page/must-contain ["移転後の所在地" "移転後の電話番号"]
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:hq-address}
+  :source/note "The relocation notice. The Commission moved on 令和７年11月25日
+                (2025-11-25) to 港区虎ノ門. organization.edn had recorded the
+                HQ as Chiyoda with :sourcing \"authoritative\" and
+                :last-verified \"2026-06-03\" -- six months AFTER the move --
+                sourced from a Wikidata page rather than from the agency. This
+                entry is the reason that field was corrected, and it is why
+                :provenance on an organization record should point at the
+                organization.
+
+                \"令和７年11月25日\" is NOT used as a needle: the relocation
+                date is printed in this host's site-wide footer and was
+                measured present on the 404 page."}
+
+ {:source/id "ppc.leadership"
+  :source/kind :agency-page
+  :source/title "委員長・委員・幹部紹介"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/aboutus/mission-roles/"
+  :source/verify :page-identity
+  :page/title "委員長・委員・幹部紹介 ｜個人情報保護委員会"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:agency-mandate}
+  :source/note "The page behind organization.edn's :head-role
+                \"個人情報保護委員会委員長\". Cited for the OFFICE, which is
+                what the record stores; the current office-holder's name is on
+                this page and is deliberately not copied into the repository."}
+
+ ;; ── PPC pages: APPI compliance surface ─────────────────────────────────────
+
+ {:source/id "ppc.legal-index"
+  :source/kind :agency-page
+  :source/title "法令･ガイドライン等"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/personalinfo/legal/"
+  :source/verify :page-identity
+  :page/title "法令･ガイドライン等 ｜個人情報保護委員会"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:appi}
+  :source/note "The Commission's own index of what it administers. Note the
+                title uses U+FF65 HALFWIDTH KATAKANA MIDDLE DOT between 法令
+                and ガイドライン, not the fullwidth U+30FB -- retyping it by
+                eye produces a title-drift failure on a page that is fine."}
+
+ {:source/id "ppc.guidelines-tsusoku"
+  :source/kind :agency-page
+  :source/title "個人情報の保護に関する法律についてのガイドライン（通則編）"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/personalinfo/legal/guidelines_tsusoku/"
+  :source/verify :page-text
+  :page/title "個人情報の保護に関する法律についてのガイドライン（通則編） ｜個人情報保護委員会"
+  :page/must-contain ["通則編"]
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:appi :breach-notification}
+  :source/note "The general guideline, and the document the breach-report
+                obligation is elaborated in. The guideline TEXT is not
+                asserted -- only that this page is reached and carries the
+                word 通則編, which was measured absent from the 404 page."}
+
+ {:source/id "ppc.guidelines-offshore"
+  :source/kind :agency-page
+  :source/title "個人情報の保護に関する法律についてのガイドライン（外国にある第三者への提供編）"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/personalinfo/legal/guidelines_offshore/"
+  :source/verify :page-text
+  :page/title "個人情報の保護に関する法律についてのガイドライン（外国にある第三者への提供編） ｜個人情報保護委員会"
+  :page/must-contain ["外国にある第三者への提供"]
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:appi :cross-border}
+  :source/note "The cross-border transfer guideline -- the half of README.md's
+                scope about foreign SaaS vendors. Identity and the presence of
+                the phrase only; the adequacy-decision country list and the
+                standard-contract requirements are NOT asserted, because no
+                guideline text or PDF was read."}
+
+ {:source/id "ppc.leak-action"
+  :source/kind :agency-page
+  :source/title "漏えい等の対応とお役立ち資料"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/personalinfo/legal/leakAction/"
+  :source/verify :page-identity
+  :page/title "漏えい等の対応とお役立ち資料 ｜個人情報保護委員会"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:appi :breach-notification}
+  :source/note "Where an APPI breach report is actually filed from. Cited by
+                identity only: \"漏えい等\" cannot be a needle here because it
+                is in this host's site-wide navigation and was measured
+                present on the 404 page."}
+
+ {:source/id "ppc.optout"
+  :source/kind :agency-page
+  :source/title "オプトアウト規定による第三者提供の届出"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/personalinfo/legal/optout/"
+  :source/verify :page-identity
+  :page/title "オプトアウト規定による第三者提供の届出 ｜個人情報保護委員会"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:appi :filing-forms}
+  :source/note "One of the few APPI filings a business actually makes to the
+                Commission. Identity only -- \"オプトアウト\" is site-wide
+                navigation and measured present on the 404 page."}
+
+ {:source/id "ppc.nintei"
+  :source/kind :agency-page
+  :source/title "認定個人情報保護団体"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/personalinfo/nintei/"
+  :source/verify :page-identity
+  :page/title "認定個人情報保護団体 ｜個人情報保護委員会"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:appi :supervision}}
+
+ {:source/id "ppc.supervision"
+  :source/kind :agency-page
+  :source/title "監視・監督方針、調査計画"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/personalinfo/legal/supervision/"
+  :source/verify :page-identity
+  :page/title "監視・監督方針、調査計画 ｜個人情報保護委員会"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:appi :supervision}}
+
+ {:source/id "ppc.kengen-inin"
+  :source/kind :agency-page
+  :source/title "権限の委任"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/personalinfo/legal/kengenInin/"
+  :source/verify :page-identity
+  :page/title "権限の委任 ｜個人情報保護委員会"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:appi :supervision}
+  :source/note "Which supervisory powers the Commission has delegated to
+                sector ministries. Directly relevant to a compliance advisor:
+                it decides whether a given operator answers to PPC or to its
+                sector regulator."}
+
+ {:source/id "ppc.r3-amendment"
+  :source/kind :agency-page
+  :source/title "令和３年 改正個人情報保護法について"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/personalinfo/minaoshi/"
+  :source/verify :page-identity
+  :page/title "令和３年 改正個人情報保護法について ｜個人情報保護委員会"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:appi :repealed}
+  :source/note "The Commission's own account of the 令和三年 reform -- the one
+                that repealed the two public-sector Acts recorded above and
+                unified them into APPI. Cited so that the repeal entries have
+                an agency-side source and not only an API field."}
+
+ {:source/id "ppc.r8-amendment"
+  :source/kind :agency-page
+  :source/title "令和８年 改正個人情報保護法について"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/personalinfo/legal/r8kaiseihogohou/"
+  :source/verify :page-identity
+  :page/title "令和８年 改正個人情報保護法について ｜個人情報保護委員会"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:appi}
+  :source/note "The amendment currently in the pipeline. Its existence is the
+                reason a compliance register for this area needs the revision
+                status re-measured rather than pinned once."}
+
+ ;; ── PPC pages: My Number compliance surface ────────────────────────────────
+
+ {:source/id "ppc.mynumber-laws"
+  :source/kind :agency-page
+  :source/title "関係法令一覧（マイナンバー法）"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/legal/laws/"
+  :source/verify :page-identity
+  :page/title "関係法令一覧 ｜個人情報保護委員会"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:my-number}
+  :source/note "The Commission's own list of the My Number instruments it
+                administers -- the agency-side counterpart to the law entries
+                above, which come from e-Gov."}
+
+ {:source/id "ppc.mynumber-guidelines"
+  :source/kind :agency-page
+  :source/title "特定個人情報の適正な取扱いに関するガイドライン"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/legal/policy/"
+  :source/verify :page-text
+  :page/title "特定個人情報の適正な取扱いに関するガイドライン ｜個人情報保護委員会"
+  :page/must-contain ["特定個人情報"]
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:my-number}
+  :source/note "\"特定個人情報\" was measured absent from the 404 page, so it
+                discriminates here -- unlike 漏えい等 or オプトアウト, which
+                are in the same host's navigation and do not."}
+
+ {:source/id "ppc.mynumber-leak"
+  :source/kind :agency-page
+  :source/title "特定個人情報の漏えい等事案が発生した場合の対応について"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/legal/rouei/"
+  :source/verify :page-identity
+  :page/title "特定個人情報の漏えい等事案が発生した場合の対応について ｜個人情報保護委員会"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:my-number :breach-notification}
+  :source/note "The My Number breach route, which is SEPARATE from the APPI
+                one at ppc.leak-action. An operator holding 特定個人情報 has
+                two reporting obligations, not one, and they are filed
+                differently."}
+
+ {:source/id "ppc.assessment"
+  :source/kind :agency-page
+  :source/title "特定個人情報保護評価"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/legal/assessment/"
+  :source/verify :page-identity
+  :page/title "特定個人情報保護評価 ｜個人情報保護委員会"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:my-number}
+  :source/note "The impact-assessment regime for 特定個人情報. Applies to
+                public bodies and their contractors, which is the operator
+                profile README.md describes."}
+
+ {:source/id "ppc.english"
+  :source/kind :agency-page
+  :source/title "Personal Information Protection Commission, Japan (English)"
+  :source/publisher "個人情報保護委員会"
+  :source/url "https://www.ppc.go.jp/en/"
+  :source/verify :page-identity
+  :page/title "Personal Information Protection Commission, Japan |PPC Personal Information Protection Commission,Japan"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:agency-mandate}
+  :source/note "The source for organization.edn's :name-en. Note the title's
+                separator is an ASCII pipe with no surrounding spaces, and the
+                second half omits the space after the comma -- the Japanese
+                pages use U+FF5C FULLWIDTH VERTICAL LINE instead. Both were
+                copied from the response, not normalised."}
+
+ ;; ── What this register does not cover ──────────────────────────────────────
+ ;; Counted and cross-checked by the verifier, so the numbers cannot drift
+ ;; away from the file that carries them.
+
+ {:source/id "register.coverage"
+  :source/kind :coverage
+  :coverage/entries 33
+  :coverage/by-verify {:e-gov-law-id 12 :page-identity 16 :page-text 5}
+  :coverage/not-covered
+  ["No article text of any statute is asserted. Every law entry establishes
+    identity, repeal state and revision state only."
+   "No PDF is asserted. The guidelines, the Q&A and the breach-report forms
+    are PDFs on this host and none was fetched or parsed."
+   "No claim about WHAT the law requires: not the 3-to-5 day preliminary
+    breach-report window, not the consent exceptions, not the adequacy
+    countries, not the 個人関連情報 rules."
+   "No sector guidelines (medical, financial, telecom). They are issued
+    jointly with sector ministries and live on those ministries' hosts, which
+    are not in the host table and whose 404 behaviour is unmeasured."
+   "The 認定個人情報保護団体 register itself is not ingested -- only the page
+    that lists it."
+   "roueih.ppc.go.jp, the name that appears in older PPC breach-reporting
+    material, does not resolve from here and is deliberately absent rather
+    than recorded as unreachable."]
+  :source/note "Entry and per-check counts are re-derived from the file on
+                every run and compared with what this entity claims. A
+                coverage note that is not recomputed becomes a comment about
+                a file that has moved on."}
+]
