@@ -3,7 +3,7 @@
 ;;
 ;; The location fields were corrected on 2026-08-26 against the Commission's
 ;; own access page, cited in facts.edn as `ppc.access` and `ppc.relocation`
-;; and re-fetched by `nbb scripts/verify-facts.cljs`.
+;; and re-fetched by `nbb scripts/verify-facts.cljk`.
 ;;
 ;; What was wrong, and why it is worth a note rather than a silent edit:
 ;; this record said the HQ was in Chiyoda, marked :sourcing "authoritative"

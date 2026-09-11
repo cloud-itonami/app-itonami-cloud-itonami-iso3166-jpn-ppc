@@ -9,7 +9,7 @@
    PPC-regulated activity involved, prior filing/compliance
    history in Japan if any.
 3. Run the advisor in read-only mode against Personal Information Protection Commission's
-   (個人情報保護委員会) published guidance. Run `nbb scripts/verify-facts.cljs`
+   (個人情報保護委員会) published guidance. Run `nbb scripts/verify-facts.cljk`
    first: it re-fetches every source the advisor is allowed to cite, and a
    non-zero exit means the guidance underneath has moved.
 
@@ -31,7 +31,7 @@
 - clear provenance (official PPC source citation) for every
   requirement surfaced — the citable set is [`facts.edn`](../facts.edn);
   a law or page not in that register has no spec-basis here, and
-  `nbb scripts/verify-facts.cljs` re-fetches all of it against the live
+  `nbb scripts/verify-facts.cljk` re-fetches all of it against the live
   authority (`0` verified / `1` register wrong / `2` could not answer)
 - approval workflow for any filing, registration, or compliance-program
   submission
