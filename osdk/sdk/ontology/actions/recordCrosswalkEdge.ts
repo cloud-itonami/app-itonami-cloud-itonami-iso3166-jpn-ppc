@@ -8,20 +8,20 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace fileBreachNotification {
+export namespace recordCrosswalkEdge {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    affectedDataSubjectCount: {
-      displayName: 'AffectedDataSubjectCount';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
-    breachDate: {
-      displayName: 'BreachDate';
+    conceptNodeId: {
+      displayName: 'ConceptNodeId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -29,17 +29,17 @@ export namespace fileBreachNotification {
       nullable: false;
       type: 'timestamp';
     };
+    crosswalkEdgeId: {
+      displayName: 'CrosswalkEdgeId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,28 +53,34 @@ export namespace fileBreachNotification {
       nullable: false;
       type: 'string';
     };
-    isCrossBorder: {
-      displayName: 'IsCrossBorder';
+    mappingRelation: {
+      displayName: 'MappingRelation';
       multiplicity: false;
-      nullable: true;
-      type: 'boolean';
+      nullable: false;
+      type: 'string';
     };
-    notificationChannel: {
-      displayName: 'NotificationChannel';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    notificationDate: {
-      displayName: 'NotificationDate';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    status: {
-      displayName: 'Status';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    targetConceptCode: {
+      displayName: 'TargetConceptCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    targetSchemeCode: {
+      displayName: 'TargetSchemeCode';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -92,30 +98,32 @@ export namespace fileBreachNotification {
   };
 
   /**
-   * Creates and submits a formal data-breach notification to the PPC, recording breach details and affected data subjects.
+   * Record a verified crosswalk edge from ISO3166-JPN-PPC.
    */
   export interface Params {
-    readonly affectedDataSubjectCount: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly breachDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly conceptNodeId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+    readonly crosswalkEdgeId: ActionParam.PrimitiveType<'string'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
+    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCrossBorder?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly mappingRelation: ActionParam.PrimitiveType<'string'>;
 
-    readonly notificationChannel?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly notificationDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly status?: ActionParam.PrimitiveType<'string'> | null;
+    readonly targetConceptCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly targetSchemeCode: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,69 +133,70 @@ export namespace fileBreachNotification {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates and submits a formal data-breach notification to the PPC, recording breach details and affected data subjects.
+     * Record a verified crosswalk edge from ISO3166-JPN-PPC.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: fileBreachNotification.Params,
+      args: recordCrosswalkEdge.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<fileBreachNotification.Params>,
+      args: ReadonlyArray<recordCrosswalkEdge.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Creates and submits a formal data-breach notification to the PPC, recording breach details and affected data subjects.
+ * Record a verified crosswalk edge from ISO3166-JPN-PPC.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} affectedDataSubjectCount
- * @param {ActionParam.PrimitiveType<"timestamp">} breachDate
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [conceptNodeId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} crosswalkEdgeId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isCrossBorder]
- * @param {ActionParam.PrimitiveType<"string">} [notificationChannel]
- * @param {ActionParam.PrimitiveType<"timestamp">} notificationDate
- * @param {ActionParam.PrimitiveType<"string">} [status]
+ * @param {ActionParam.PrimitiveType<"string">} mappingRelation
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} targetConceptCode
+ * @param {ActionParam.PrimitiveType<"string">} targetSchemeCode
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface fileBreachNotification extends ActionDefinition<fileBreachNotification.Signatures> {
+export interface recordCrosswalkEdge extends ActionDefinition<recordCrosswalkEdge.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'fileBreachNotification';
-    description: 'Creates and submits a formal data-breach notification to the PPC, recording breach details and affected data subjects.';
-    displayName: 'File Breach Notification';
+    apiName: 'recordCrosswalkEdge';
+    description: 'Record a verified crosswalk edge from ISO3166-JPN-PPC.';
+    displayName: 'Record Crosswalk Edge';
     modifiedEntities: {
-      DataBreachNotification: {
+      Iso3166JpnPpcCrosswalkEdge: {
         created: true;
         modified: false;
       };
     };
-    parameters: fileBreachNotification.ParamsDefinition;
-    rid: 'ri.action.file-breach-notification';
+    parameters: recordCrosswalkEdge.ParamsDefinition;
+    rid: 'ri.action.record-crosswalk-edge';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'file-breach-notification';
+    unsanitizedApiName: 'record-crosswalk-edge';
 
-    signatures: fileBreachNotification.Signatures;
+    signatures: recordCrosswalkEdge.Signatures;
   };
-  apiName: 'fileBreachNotification';
+  apiName: 'recordCrosswalkEdge';
   type: 'action';
-  unsanitizedApiName: 'file-breach-notification';
+  unsanitizedApiName: 'record-crosswalk-edge';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const fileBreachNotification: fileBreachNotification = {
-  apiName: 'fileBreachNotification',
+export const recordCrosswalkEdge: recordCrosswalkEdge = {
+  apiName: 'recordCrosswalkEdge',
   type: 'action',
-  unsanitizedApiName: 'file-breach-notification',
+  unsanitizedApiName: 'record-crosswalk-edge',
   osdkMetadata: $osdkMetadata,
 };
