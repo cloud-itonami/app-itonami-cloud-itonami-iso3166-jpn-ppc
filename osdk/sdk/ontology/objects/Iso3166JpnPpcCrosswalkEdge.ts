@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ComplianceObligation } from './ComplianceObligation.js';
+import type { Iso3166JpnPpcConceptNode } from './Iso3166JpnPpcConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,39 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace DataBreachNotification {
+export namespace Iso3166JpnPpcCrosswalkEdge {
   export type PropertyKeys =
-    | 'affectedDataSubjectCount'
-    | 'breachDate'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCrossBorder'
-    | 'notificationChannel'
-    | 'notificationDate'
-    | 'status'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly obligations: $SingleLinkAccessor<ComplianceObligation>;
+    readonly sourceConcept: $SingleLinkAccessor<Iso3166JpnPpcConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AffectedDataSubjectCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly affectedDataSubjectCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BreachDate'
+     *   display name: 'ConceptNodeId'
      */
-    readonly breachDate: $PropType['timestamp'] | undefined;
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,15 +58,15 @@ export namespace DataBreachNotification {
     /**
      *   property status: active
      *
-     *   display name: 'EgressPermitted'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EgressPermitted'
      */
-    readonly entityId: $PropType['string'];
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -81,27 +82,33 @@ export namespace DataBreachNotification {
     /**
      *   property status: active
      *
-     *   display name: 'IsCrossBorder'
+     *   display name: 'MappingRelation'
      */
-    readonly isCrossBorder: $PropType['boolean'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NotificationChannel'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly notificationChannel: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NotificationDate'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly notificationDate: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'TargetConceptCode'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -117,35 +124,35 @@ export namespace DataBreachNotification {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<DataBreachNotification, DataBreachNotification.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166JpnPpcCrosswalkEdge, Iso3166JpnPpcCrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof DataBreachNotification.Props = keyof DataBreachNotification.Props,
-  > = $Osdk.Instance<DataBreachNotification, OPTIONS, K>;
+    K extends keyof Iso3166JpnPpcCrosswalkEdge.Props = keyof Iso3166JpnPpcCrosswalkEdge.Props,
+  > = $Osdk.Instance<Iso3166JpnPpcCrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof DataBreachNotification.Props = keyof DataBreachNotification.Props,
+    K extends keyof Iso3166JpnPpcCrosswalkEdge.Props = keyof Iso3166JpnPpcCrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface DataBreachNotification extends $ObjectTypeDefinition {
+export interface Iso3166JpnPpcCrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'DataBreachNotification';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166JpnPpcCrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: DataBreachNotification.ObjectSet;
-    props: DataBreachNotification.Props;
-    linksType: DataBreachNotification.Links;
-    strictProps: DataBreachNotification.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'DataBreachNotification';
-    description: 'A formal notification event filed with the PPC or affected data subjects following a personal-data breach.';
-    displayName: 'Data Breach Notification';
+    objectSet: Iso3166JpnPpcCrosswalkEdge.ObjectSet;
+    props: Iso3166JpnPpcCrosswalkEdge.Props;
+    linksType: Iso3166JpnPpcCrosswalkEdge.Links;
+    strictProps: Iso3166JpnPpcCrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Iso3166JpnPpcCrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISO3166-JPN-PPC concepts to external registries.';
+    displayName: 'ISO3166-JPN-PPC Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,30 +160,30 @@ export interface DataBreachNotification extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      obligations: $ObjectMetadata.Link<ComplianceObligation, false>;
+      sourceConcept: $ObjectMetadata.Link<Iso3166JpnPpcConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AffectedDataSubjectCount'
+       *   display name: 'CanonicalTargetId'
        */
-      affectedDataSubjectCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BreachDate'
+       *   display name: 'ConceptNodeId'
        */
-      breachDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,15 +193,15 @@ export interface DataBreachNotification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EgressPermitted'
+       *   display name: 'CrosswalkEdgeId'
        */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EgressPermitted'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,27 +217,33 @@ export interface DataBreachNotification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCrossBorder'
+       *   display name: 'MappingRelation'
        */
-      isCrossBorder: $PropertyDef<'boolean', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NotificationChannel'
+       *   display name: 'OntologyVerificationState'
        */
-      notificationChannel: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NotificationDate'
+       *   display name: 'RepositoryAnchorId'
        */
-      notificationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'TargetConceptCode'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -244,21 +257,21 @@ export interface DataBreachNotification extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.DataBreachNotification';
+    rid: 'ri.Iso3166JpnPpcCrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const DataBreachNotification = {
+export const Iso3166JpnPpcCrosswalkEdge = {
   type: 'object',
-  apiName: 'DataBreachNotification',
+  apiName: 'Iso3166JpnPpcCrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.DataBreachNotification',
+    rid: 'ri.Iso3166JpnPpcCrosswalkEdge',
   },
-} satisfies DataBreachNotification & { internalDoNotUseMetadata: { rid: string } } as DataBreachNotification;
+} satisfies Iso3166JpnPpcCrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Iso3166JpnPpcCrosswalkEdge;

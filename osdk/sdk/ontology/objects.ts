@@ -1,6 +1,6 @@
-export { AuditLedgerEntry } from './objects/AuditLedgerEntry.js';
-export { ComplianceGovernor } from './objects/ComplianceGovernor.js';
-export { ComplianceObligation } from './objects/ComplianceObligation.js';
-export { ContractorEngagement } from './objects/ContractorEngagement.js';
-export { CrossBorderTransferAssessment } from './objects/CrossBorderTransferAssessment.js';
-export { DataBreachNotification } from './objects/DataBreachNotification.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { Iso3166JpnPpcConceptNode } from './objects/Iso3166JpnPpcConceptNode.js';
+export { Iso3166JpnPpcCrosswalkEdge } from './objects/Iso3166JpnPpcCrosswalkEdge.js';
+export { Iso3166JpnPpcReceipt } from './objects/Iso3166JpnPpcReceipt.js';
+export { Iso3166JpnPpcSchemeEntry } from './objects/Iso3166JpnPpcSchemeEntry.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';
